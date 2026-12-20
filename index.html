@@ -29,11 +29,11 @@ button.sec{background:#e9e7df;color:var(--fg);flex:none;padding:10px 14px}
 #timer{font-size:40px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;margin:10px 0 0}
 #status{text-align:center;color:var(--mut);min-height:1.4em}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);font-size:15px}
+th,td{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line);font-size:14px}
 th{font-size:12px;color:var(--mut);text-transform:uppercase}
 td.r,th.r{text-align:right}
 tfoot td{font-weight:700;border-bottom:0}
-.x{background:none;color:var(--stop);padding:2px 8px;flex:none;font-size:18px}
+.x{background:#fbe9e7;color:var(--stop);padding:6px 12px;flex:none;font-size:15px;border-radius:8px;white-space:nowrap}
 .bar{display:flex;gap:10px;align-items:end;margin-bottom:12px}
 .bar>div{flex:1}
 .printhead{display:none}
@@ -138,7 +138,7 @@ function render(){
   const list=log.filter(e=>new Date(e.start).getFullYear()===y).sort((a,b)=>a.start-b.start);
   $('rows').innerHTML=list.map(e=>{
     const s=new Date(e.start),t=new Date(e.end);
-    return `<tr><td>${dat(s)}</td><td>${esc(e.zweck)}</td><td>${hm(s)}</td><td>${hm(t)}</td><td class="r">${dur(e.end-e.start)}</td><td><button class="x" data-id="${e.id}" title="Löschen">×</button></td></tr>`;
+    return `<tr><td>${dat(s)}</td><td>${esc(e.zweck)}</td><td>${hm(s)}</td><td>${hm(t)}</td><td class="r">${dur(e.end-e.start)}</td><td><button class="x" data-id="${e.id}" title="Löschen">Löschen</button></td></tr>`;
   }).join('');
   const tot=list.reduce((a,e)=>a+(e.end-e.start),0);
   const per={};list.forEach(e=>per[e.zweck]=(per[e.zweck]||0)+(e.end-e.start));
@@ -152,7 +152,7 @@ function render(){
 $('jahr').onchange=render;
 $('rows').onclick=e=>{
   const id=e.target.dataset?.id;if(!id)return;
-  if(!confirm('Eintrag löschen?'))return;
+  const en=log.find(x=>String(x.id)===id);const d0=en?dat(new Date(en.start))+' '+hm(new Date(en.start))+'–'+hm(new Date(en.end)):'';if(!confirm('Diesen Eintrag löschen?\n'+d0))return;
   log=log.filter(x=>String(x.id)!==id);store.set(K_LOG,log);render();
 };
 $('print').onclick=()=>window.print();
