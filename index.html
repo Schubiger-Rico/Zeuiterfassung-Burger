@@ -29,7 +29,7 @@ button.sec{background:#e9e7df;color:var(--fg);flex:none;padding:10px 14px}
 #timer{font-size:40px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;margin:10px 0 0}
 #status{text-align:center;color:var(--mut);min-height:1.4em}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-th,td{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line);font-size:14px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);font-size:15px}
 th{font-size:12px;color:var(--mut);text-transform:uppercase}
 td.r,th.r{text-align:right}
 tfoot td{font-weight:700;border-bottom:0}
@@ -38,6 +38,17 @@ tfoot td{font-weight:700;border-bottom:0}
 .bar>div{flex:1}
 .printhead{display:none}
 @media screen{#ptitle.printhead{display:none}}
+@media screen{#ptitle.printhead{display:none}}
+.tw{overflow-x:auto}
+@media screen and (max-width:520px){
+ main{padding:10px}
+ .card{padding:12px}
+ table{font-size:13px}
+ th,td{padding:7px 3px;font-size:13px}
+ th{font-size:10px}
+ .x{padding:6px 8px;font-size:13px}
+ #timer{font-size:44px}
+}
 @media print{
  body{background:#fff}main{max-width:none;padding:0}
  .noprint,.x{display:none!important}
@@ -77,11 +88,11 @@ tfoot td{font-weight:700;border-bottom:0}
     <input type="file" id="logofile" accept="image/*">
     <button class="sec" id="logodel" style="display:none;margin-top:8px">Standard-Logo wiederherstellen</button>
   </div>
-  <table>
+  <div class="tw"><table>
     <thead><tr><th>Datum</th><th>Zweck</th><th>Von</th><th>Bis</th><th class="r">Dauer</th><th></th></tr></thead>
     <tbody id="rows"></tbody>
     <tfoot id="foot"></tfoot>
-  </table>
+  </table></div>
   <p id="empty" class="noprint" style="color:var(--mut);display:none">Noch keine Einträge in diesem Jahr.</p>
 </div>
 </main>
@@ -115,7 +126,7 @@ function ui(){
 }
 $('start').onclick=()=>{
   run={zweck:$('zweck').value.trim()||'Blockhütte',start:Date.now()};
-  store.set(K_RUN,run);ui();
+  store.set(K_RUN,run);ui();keepOn();
 };
 $('stop').onclick=()=>{
   if(!run)return;
@@ -124,6 +135,9 @@ $('stop').onclick=()=>{
   ui();$('jahr').value=new Date(log[log.length-1].start).getFullYear();render();
 };
 setInterval(tick,1000);
+let wl=null;
+async function keepOn(){try{if(run&&'wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){wl=null}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keepOn()});
 
 function years(){
   const ys=new Set(log.map(e=>new Date(e.start).getFullYear()));
